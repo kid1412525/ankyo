@@ -393,5 +393,138 @@
  ],
  "transformer": [
   "transformer_1.ogg"
+ ],
+ "collapse": [
+  "collapse_1.ogg",
+  "collapse_2.ogg"
+ ],
+ "debris": [
+  "debris_1.ogg",
+  "debris_2.ogg",
+  "debris_3.ogg",
+  "debris_4.ogg"
+ ],
+ "smash": [
+  "smash_1.ogg"
+ ],
+ "clatter": [
+  "clatter_1.ogg",
+  "clatter_2.ogg"
+ ],
+ "zap": [
+  "zap_1.ogg",
+  "zap_2.ogg",
+  "zap_3.ogg",
+  "zap_4.ogg",
+  "zap_5.ogg"
+ ],
+ "servo": [
+  "servo_1.ogg"
+ ],
+ "beep": [
+  "beep_1.ogg"
+ ],
+ "keys": [
+  "keys_1.ogg",
+  "keys_2.ogg",
+  "keys_3.ogg"
+ ],
+ "neon": [
+  "neon_1.ogg",
+  "neon_2.ogg"
+ ],
+ "server": [
+  "server_1.ogg"
+ ],
+ "valve": [
+  "valve_1.ogg",
+  "valve_2.ogg",
+  "valve_3.ogg"
+ ],
+ "valve_seat": [
+  "valve_seat_1.ogg",
+  "valve_seat_2.ogg"
+ ],
+ "door": [
+  "door_1.ogg",
+  "door_2.ogg"
+ ],
+ "gurgle": [
+  "gurgle_1.ogg"
+ ],
+ "motor_fail": [
+  "motor_fail_1.ogg"
+ ],
+ "motor_on": [
+  "motor_on_1.ogg"
+ ],
+ "bigpump": [
+  "bigpump_1.ogg"
+ ],
+ "pour": [
+  "pour_1.ogg"
+ ],
+ "torrent": [
+  "torrent_1.ogg"
+ ],
+ "inflow": [
+  "inflow_1.ogg"
+ ],
+ "spray": [
+  "spray_1.ogg"
+ ],
+ "deep": [
+  "deep_1.ogg"
+ ],
+ "rain": [
+  "rain_1.ogg"
+ ],
+ "wind": [
+  "wind_1.ogg"
+ ],
+ "town": [
+  "town_1.ogg"
+ ],
+ "ir_room": [
+  "ir_room_1.ogg"
+ ],
+ "ir_office": [
+  "ir_office_1.ogg"
+ ],
+ "ir_corridor": [
+  "ir_corridor_1.ogg"
+ ],
+ "ir_culvert": [
+  "ir_culvert_1.ogg"
+ ],
+ "ir_basin": [
+  "ir_basin_1.ogg"
+ ],
+ "ir_plant": [
+  "ir_plant_1.ogg"
+ ],
+ "ir_shaft": [
+  "ir_shaft_1.ogg"
+ ],
+ "ir_outdoor": [
+  "ir_outdoor_1.ogg"
+ ],
+ "hand_wheel": [
+  "hand_wheel_1.ogg",
+  "hand_wheel_2.ogg",
+  "hand_wheel_3.ogg"
+ ],
+ "hand_bar": [
+  "hand_bar_1.ogg",
+  "hand_bar_2.ogg"
+ ],
+ "hand_door": [
+  "hand_door_1.ogg",
+  "hand_door_2.ogg"
+ ],
+ "hand_pump": [
+  "hand_pump_1.ogg",
+  "hand_pump_2.ogg",
+  "hand_pump_3.ogg"
  ]
 }

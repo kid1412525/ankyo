@@ -54,6 +54,23 @@ CC0 は著作権表示の義務がありませんが、配布してくださっ�
 | Rubber 004 (ambientCG) | https://ambientcg.com/view?id=Rubber004 | ゴム、ボートの布 |
 | Plastic 016 A (ambientCG) | https://ambientcg.com/view?id=Plastic016A | 樹脂の細かなしぼ |
 
+### 室内の壁・床・家具の表面（ステージ共通）
+
+色を抜いてから塗り直し、大きなむらを取り、傷や汚れを計算で重ねて使っています。
+
+| 名前（配布元） | 配布ページ | 使った所 |
+|---|---|---|
+| Painted Plaster Wall (Poly Haven) | https://polyhaven.com/a/painted_plaster_wall | 塗り壁 |
+| Peeling Painted Wall (Poly Haven) | https://polyhaven.com/a/peeling_painted_wall | はがれかけた塗り壁 |
+| Painted Concrete (Poly Haven) | https://polyhaven.com/a/painted_concrete | 塗り床 |
+| Painted Concrete 02 (Poly Haven) | https://polyhaven.com/a/painted_concrete_02 | ビニル床タイルのむら |
+| Concrete Floor Worn 001 (Poly Haven) | https://polyhaven.com/a/concrete_floor_worn_001 | ビニル床タイルの擦れ |
+| Asphalt 02 (Poly Haven) | https://polyhaven.com/a/asphalt_02 | 路面、瓦礫の砂利、地下導水路の石積み・苔・泥 |
+| Painted Metal 004 (ambientCG) | https://ambientcg.com/view?id=PaintedMetal004 | 焼き付け塗装の欠けと傷 |
+| Painted Metal 006 (ambientCG) | https://ambientcg.com/view?id=PaintedMetal006 | 錆びた塗装 |
+| Cardboard 004 (ambientCG) | https://ambientcg.com/view?id=Cardboard004 | 段ボール |
+| Fabric 030 (ambientCG) | https://ambientcg.com/view?id=Fabric030 | 椅子の布、仕切りの布 |
+
 ### 人の体と動き
 
 | 名前（配布元） | 配布ページ | 使った所 |
@@ -66,7 +83,7 @@ CC0 は著作権表示の義務がありませんが、配布してくださっ�
 
 効果音の多くは、CC0 で配布されている録音です。切り出し、音量をそろえ、必要な所は高い音や低い音を落とし、環境音は継ぎ目なく繰り返せるように端を重ねてから使っています。施設の響きは、録音ではなく計算した残響です。
 
-次のものは、同じ物を録った録音が見つからなかったため、近い音で代えています: 深い水の足音（水を手でかき回す音）、遠くの発砲（離れて録った発砲の高い音を落としたもの）、弾倉の音（拳銃など）、巨大なゲート（金属の柵と電動シャッター）、排水ポンプと発電機（小型のもの）、配管の震え（小型の電動ウインチ）。金属の階段と鉄の通路の足音は、コンクリートを歩く録音に、鋼板を打つ録音を重ねて作っています。
+次のものは、同じ物を録った録音が見つからなかったため、近い音で代えています: 深い水の足音（水を手でかき回す音）、遠くの発砲（離れて録った発砲の高い音を落としたもの）、弾倉の音（拳銃など）、巨大なゲート（金属の柵と電動シャッター）、排水ポンプと発電機（小型のもの）、配管の震え（小型の電動ウインチ）、天井の崩落（遠くの爆発と石の落ちる音）、大きな弁（ドアノブと手動ウインチのきしみ、鉄のふた）、大型ポンプ（空気圧縮機と換気の電動機を遅くしたもの）、監視カメラの首（小型のサーボ）、急流と弁室の落水（山の流れと小さな滝）。金属の階段と鉄の通路の足音は、コンクリートを歩く録音に、鋼板を打つ録音を重ねて作っています。
 
 | 名前（配布元） | 作者 | 配布ページ | 使った所 |
 |---|---|---|---|
@@ -145,6 +162,41 @@ CC0 は著作権表示の義務がありませんが、配布してくださっ�
 | BigSoundBank 2437 Electric transformer #4 | Joseph SARDIN | https://bigsoundbank.com/electric-transformer-4-s2437.html | 地下の低い響き |
 | BigSoundBank 2118 Neon or transformer #1 | Joseph SARDIN | https://bigsoundbank.com/neon-or-transformer-1-s2118.html | 照明器具のうなり |
 | BigSoundBank 0064 Electric transformer #1 | Joseph SARDIN | https://bigsoundbank.com/electric-transformer-1-s0064.html | 受電盤のうなり |
+| BigSoundBank 1023 Explosion far away | Joseph SARDIN | https://bigsoundbank.com/explosion-far-away-s1023.html | 天井の崩落 |
+| OpenGameArt underwater-or-space-engine-rumble | gmason | https://opengameart.org/content/underwater-or-space-engine-rumble | 天井の崩落、回るポンプ、地の底の低い唸り |
+| BigSoundBank 1634 Wheelbarrow of limestone reversed | Joseph SARDIN | https://bigsoundbank.com/wheelbarrow-of-limestone-reversed-s1634.html | 天井の崩落 |
+| BigSoundBank 0580 Tombstone opening | Joseph SARDIN | https://bigsoundbank.com/tombstone-opening-s0580.html | 天井の崩落 |
+| BigSoundBank 1022 Fall of stone | Joseph SARDIN | https://bigsoundbank.com/fall-of-stone-s1022.html | 天井の崩落、落ちる小石 |
+| OpenGameArt 75-cc0-breaking-falling-hit-sfx | rubberduck | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx | 天井の崩落、落ちる小石、壊れる監視カメラ、落ちる配線の束、弁が閉まる音、押し棒 |
+| OpenGameArt electricity-sound-effects-0 | BMacZero | https://opengameart.org/content/electricity-sound-effects-0 | 壊れる監視カメラ、火花 |
+| BigSoundBank 1266 Metal trash can | Joseph SARDIN | https://bigsoundbank.com/metal-trash-can-s1266.html | 落ちる配線の束、弁が閉まる音、重い扉、回らないポンプ、ポンプの始動、押し棒、手で押す重い扉、手押しポンプ |
+| BigSoundBank 0952 Short welds | Joseph SARDIN | https://bigsoundbank.com/short-welds-s0952.html | 火花 |
+| BigSoundBank 2911 Servomotor 1, 180° #1 | Joseph SARDIN | https://bigsoundbank.com/servomotor-1-180-1-s2911.html | 監視カメラの首 |
+| BigSoundBank 2921 Servomotor 2, 180° #1 | Joseph SARDIN | https://bigsoundbank.com/servomotor-2-180-1-s2921.html | 監視カメラの首 |
+| BigSoundBank 2931 Servomotor 3, 180° #1 | Joseph SARDIN | https://bigsoundbank.com/servomotor-3-180-1-s2931.html | 監視カメラの首 |
+| BigSoundBank 0758 Beeps of digital code | Joseph SARDIN | https://bigsoundbank.com/beeps-of-digital-code-s0758.html | 監視カメラの作動音 |
+| BigSoundBank 0229 Computer keyboard | Joseph SARDIN | https://bigsoundbank.com/computer-keyboard-s0229.html | 制御盤の操作 |
+| BigSoundBank 2119 Neon or transformer #2 | Joseph SARDIN | https://bigsoundbank.com/neon-or-transformer-2-s2119.html | 蛍光灯 |
+| BigSoundBank 2120 Neon or transformer #3 | Joseph SARDIN | https://bigsoundbank.com/neon-or-transformer-3-s2120.html | 蛍光灯 |
+| BigSoundBank 0125 Computer 1 ventilation | Joseph SARDIN | https://bigsoundbank.com/computer-1-ventilation-s0125.html | 監視室の機器 |
+| BigSoundBank 0617 Grinding doorknob | Joseph SARDIN | https://bigsoundbank.com/grinding-doorknob-s0617.html | 弁を回す音、手で回す弁のハンドル |
+| BigSoundBank 1231 Squeaks of trailer handbrake | Joseph SARDIN | https://bigsoundbank.com/squeaks-of-trailer-handbrake-s1231.html | 弁を回す音、手で回す弁のハンドル |
+| BigSoundBank 0901 Manual winch #1 | Joseph SARDIN | https://bigsoundbank.com/manual-winch-1-s0901.html | 弁を回す音、手押しポンプ |
+| BigSoundBank 2357 Metal barrier: Opening #3 | Joseph SARDIN | https://bigsoundbank.com/grinding-metal-barrier-opening-3-s2357.html | 重い扉、手で押す重い扉 |
+| BigSoundBank 0538 Wooden barn door | Joseph SARDIN | https://bigsoundbank.com/wooden-barn-door-s0538.html | 重い扉、手で押す重い扉 |
+| BigSoundBank 2359 Metal barrier: Closure #2 | Joseph SARDIN | https://bigsoundbank.com/grinding-metal-barrier-closure-2-s2359.html | 重い扉 |
+| BigSoundBank 0439 Draining a bathtub | Joseph SARDIN | https://bigsoundbank.com/draining-a-bathtub-s0439.html | 管を下がる水、手押しポンプ |
+| BigSoundBank 0761 Generator attempts to start | Joseph SARDIN | https://bigsoundbank.com/generator-attempts-to-start-s0761.html | 回らないポンプ |
+| BigSoundBank 1487 Air compressor | Joseph SARDIN | https://bigsoundbank.com/air-compressor-s1487.html | ポンプの始動、回るポンプ |
+| BigSoundBank 0957 VMC engine | Joseph SARDIN | https://bigsoundbank.com/vmc-engine-s0957.html | 回るポンプ |
+| BigSoundBank 0996 Mini waterfall | Joseph SARDIN | https://bigsoundbank.com/mini-waterfall-s0996.html | 弁室に落ちる水 |
+| BigSoundBank 3222 Mountain stream #7 | Joseph SARDIN | https://bigsoundbank.com/mountain-stream-7-s3222.html | 急流 |
+| BigSoundBank 2439 Water flowing down a sewer #3 | Joseph SARDIN | https://bigsoundbank.com/water-flowing-down-a-sewer-3-s2439.html | 流れ込む水 |
+| BigSoundBank 0701 Small water leak | Joseph SARDIN | https://bigsoundbank.com/small-water-leak-s0701.html | 破れた管 |
+| BigSoundBank 1019 Summer rain on terrace | Joseph SARDIN | https://bigsoundbank.com/summer-rain-on-terrace-s1019.html | 雨 |
+| BigSoundBank 1290 Rain on puddle | Joseph SARDIN | https://bigsoundbank.com/rain-on-puddle-s1290.html | 雨 |
+| BigSoundBank 1714 Wind from inside #1 | Joseph SARDIN | https://bigsoundbank.com/wind-from-inside-1-s1714.html | 風 |
+| BigSoundBank 0621 Night after rain | Joseph SARDIN | https://bigsoundbank.com/night-after-rain-s0621.html | 夜明け前の街 |
 
 ## この作品のために作ったもの
 
