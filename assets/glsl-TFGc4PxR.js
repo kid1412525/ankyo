@@ -63,7 +63,10 @@ float pillarSh(vec3 P,vec3 Q){
 #define lightSh(i,c,P,Q) pillarSh(P,Q)
 #else
 // 水槽のほかのステージ: 部屋の壁がさえぎる量（値の作り方は walls.ts）。uWe=目のある部屋の箱（uWe[0].w=uWc の部屋の数）、uWc=光の届く部屋の箱、uWr=光 × 部屋の表。1か所に口が3つまで: [面の座標 ×3, 灯の大きさ] [口の中心 ×3, 幅の半分1] [高さの中心 ×3, 幅の半分2] [高さの半分 ×3（負=南北を向く口）, 幅の半分3]
-layout(std140) uniform Walls { vec4 uWe[2]; vec4 uWc[24]; vec4 uWr[MAXDL*48]; };
+// uGm=光の升目。ステージ全体を 16×4×24 の升に区切り、升ごとに、届くかもしれない光の印（1升に16ビット）を持つ。uGo=端の場所（w=使うか）, uGs=1m あたりの升
+layout(std140) uniform Walls { vec4 uWe[2]; vec4 uWc[24]; vec4 uWr[MAXDL*48]; vec4 uGo, uGs; uvec4 uGm[192]; };
+/** P に届くかもしれない光の印（ビット）。繰り返しは i を 0 から順に回し、印の無い光を頭で飛ばす（印の立った番号だけを拾って回すと、i が画素ごとに違う値になり、uDL を読むのが遅くて、かえって 2ms 重い） */
+int lightMask(vec3 P){ int all=(1<<uDLn)-1; if(uGo.w<.5) return all; vec3 g=(P-uGo.xyz)*uGs.xyz; if(any(lessThan(g,vec3(0)))||any(greaterThanEqual(g,vec3(16,4,24)))) return all; ivec3 q=ivec3(g); int c=q.x+16*(q.y+4*q.z); return int(uGm[c>>3][(c>>1)&3]>>uint((c&1)<<4))&all; }
 #ifdef VIEWM
 #define WALLP(P) clamp(P,uWe[0].xyz,uWe[1].xyz) /* 手もとの銃は、先が壁にめり込んでいても、目のある部屋の物として照らす（壁ぎわで銃だけ黒くなる・隣の部屋の光で光るのを防ぐ） */
 #else
@@ -90,9 +93,13 @@ vec3 dynLights(vec3 P,vec3 N,vec3 V,vec3 dif,vec3 F0,float a2,float nv){
   float lh=uLsI>=0?mix(1.,lampSh(P,N),uLsK):1.; /* 繰り返しの外で1回だけ求める（中に入れると 5ms 以上重くなった） */
 #endif
 #ifndef HALL3
-  int wc=uDLn>0?wallCell(P):-1;
+  int lm=uDLn>0?lightMask(P):0; if(lm==0) return c; int wc=wallCell(P);
 #endif
-  for(int i=0;i<uDLn;i++){ vec4 p=uDL[i*4],k=uDL[i*4+1]; vec3 L=p.xyz-P; float d2=dot(L,L); float r2=p.w*p.w; if(d2>r2) continue; L*=inversesqrt(d2); float w=1.-d2*d2/(r2*r2); float at=w*w/(d2+max(k.w,.05));
+  for(int i=0;i<uDLn;i++){
+#ifndef HALL3
+    if((lm>>i&1)==0) continue; // ここで break を使うと、かえって 2.7ms 重い（1つずつ飛ばすのは、ほぼただ）
+#endif
+    vec4 p=uDL[i*4],k=uDL[i*4+1]; vec3 L=p.xyz-P; float d2=dot(L,L); float r2=p.w*p.w; if(d2>r2) continue; L*=inversesqrt(d2); float w=1.-d2*d2/(r2*r2); float at=w*w/(d2+max(k.w,.05));
     vec4 q=uDL[i*4+3]; bool lamp=q.y>.5&&k.w>.5; /* 敵の灯具（大きさのある円錐の光） */ if(q.y>.5){ vec4 d=uDL[i*4+2]; float sc=dot(-L,d.xyz); if(lamp){ float t=sat((sc-d.w)/(1.-d.w)); t*=t; at*=t*(.30+.85*t); /* 芯から縁まで、境目の見えない山なりに落とす */ } else if(q.x>1.5){ /* 回転灯: 縁の無い山なり。近い壁が白く飛ばないよう頭打ち */ at*=exp((sc-1.)*q.x)*smoothstep(d.w,.86,sc)+.10*smoothstep(d.w,1.,sc); at/=1.+at*max(k.r,max(k.g,k.b))*.42; } else at*=.34*smoothstep(d.w,q.x,sc)+.80*smoothstep(mix(d.w,q.x,.55),1.,sc); /* 芯が明るく、縁へなだらかに落ちる */ if(at<=0.) continue; }
     at-=.0006/max(k.r,max(k.g,k.b)); if(at<=0.||dot(N,L)<=0.) continue; // 見えないほど弱い光は、重い影の計算の前に切る（引いてから切るので境目は出ない）
     if(q.w>.5){ float ps=lightSh(i,wc,P,p.xyz);
@@ -117,13 +124,15 @@ vec3 envSpec(vec3 P,vec3 R,float rough,float par){
   float w=sat((db-da)/(db+da+1e-3)*2.5)*.5+.5; vec3 A=envSample(P,R,rough,a,par); return w>.98||uEnvN==1?A:mix(envSample(P,R,rough,b,par),A,w);
 }
 `,pg=`
+vec3 calmHue(vec3 c){ return mix(c,lum(c)*vec3(1.10,.98,.88),.85*smoothstep(.34,.58,(c.r-c.g)/max(c.r,1e-5))); }
+`,mg=`
 vec3 volAmbient(vec3 P);
 vec3 greyIrr(vec3 P,vec3 N){
   vec3 c=vec3(.012,.016,.02); vec2 g=vec2((P.x+15.)/10.,(P.z+50.75)/14.5); vec2 b=floor(g);
   for(int j=0;j<2;j++)for(int i=0;i<2;i++){ vec2 k=clamp(b+vec2(i,j),vec2(0),vec2(3,7)); vec3 L=vec3(k.x*10.-15.,17.,k.y*14.5-50.75)-P; float d2=dot(L,L); L/=sqrt(d2); int gr=int(k.y)/2; float pw=gr==0?uPower.x:gr==1?uPower.y:gr==2?uPower.z:uPower.w; c+=vec3(.9,1.,.88)*pw*150./(d2+4.)*(sat(dot(N,L))*.9+.1)*(L.y*.7+.3); }
   c+=vec3(.55,.75,1.)*2.2*exp(-max(0.,P.z+56.)*.045)*(sat(-N.z)*.8+.2); return c; }
 vec3 volAmbient(vec3 P){ return greyIrr(P,vec3(0,1,0))*.35; }
-`,mg=`
+`,hg=`
 #define MAXCE 10
 uniform vec4 uCapC[MAXCE]; uniform vec4 uCapA[MAXCE*4], uCapB[MAXCE*4]; uniform int uCapN;   // uCapC: 中心と届く半径, uCapA: 端A+太さ, uCapB: 端B
 float capSh(vec3 ro,vec3 rd,vec3 a,vec3 b,float r,float k){ vec3 ba=b-a,oa=ro-a; float oad=dot(oa,rd),dba=dot(rd,ba),bb=dot(ba,ba),ob=dot(oa,ba); vec2 th=vec2(-oad*bb+dba*ob,ob-oad*dba)/max(bb-dba*dba,1e-4); th.x=max(th.x,1e-3); th.y=clamp(th.y,0.,1.); vec3 p=a+ba*th.y; th.x=max(dot(p-ro,rd),1e-3); float d=length(p-ro-rd*th.x)-r; float s=clamp(k*d/(th.x+r*.6)+.5,0.,1.); return s*s*(3.-2.*s); }
@@ -133,4 +142,4 @@ vec2 capsules(vec3 P,vec3 N,vec3 L,float dom){ if(uCapN==0) return vec2(1.); flo
   for(int i=0;i<uCapN;i++){ vec4 C=uCapC[i]; vec3 q=C.xyz-P; float t=max(dot(q,L),0.); vec3 e=q-L*t; float d2=dot(e,e); float R=C.w+t*.28; if(t>9.||(d2>R*R&&dot(q,q)>C.w*C.w*2.2)) continue; float fd=1.-smoothstep(5.,9.,t); float s1=1.;
     for(int j=0;j<4;j++){ vec4 a=uCapA[i*4+j]; if(a.w<=0.) continue; vec3 b=uCapB[i*4+j].xyz; s1=min(s1,capSh(P,L,a.xyz,b,a.w,k)); oc*=1.-.62*capAO(P,N,a.xyz,b,a.w); } sh*=mix(1.,s1,fd); }
   return vec2((1.-dom*.78*(1.-sh))*oc,sh*oc); }
-`;export{U as $,O as $t,or as A,gi as An,et as At,pd as B,ff as Bn,C as Bt,fd as C,v as Cn,st as Ct,rf as D,mi as Dn,he as Dt,E,B as En,me as Et,tf as F,I as Fn,ae as Ft,ua as G,re as Gt,_m as H,F as Hn,dt as Ht,fn as I,fr as In,ie as It,c as J,k as Jt,ng as K,ne as Kt,fo as L,sg as Ln,N as Lt,Y as M,df as Mn,nt as Mt,h as N,_n as Nn,lt as Nt,dn as O,ta as On,ge as Ot,_d as P,gn as Pn,ce as Pt,ti as Q,D as Qt,g as R,hf as Rn,ee as Rt,_i as S,_ as Sn,at as St,T,z as Tn,pe as Tt,p as U,rr as Un,oe as Ut,gm as V,ir as Vn,ut as Vt,hl as W,se as Wt,on as X,np as Xt,s as Y,A as Yt,sn as Z,cu as Zt,V as _,l as _n,w as _t,lg as a,fe as an,a as at,nf as b,b as bn,rt as bt,rh as c,ns as cn,mm as ct,gc as d,il as dn,gr as dt,e as en,ld as et,fl as f,H as fn,le as ft,ts as g,gf as gn,de as gt,t as h,el as hn,ft as ht,pg as i,pt as in,r as it,of as j,mo as jn,tt as jt,la as k,pn as kn,_e as kt,gs as l,tp as ln,tu as lt,um as m,_c as mn,mt,ug as n,ue as nn,ip as nt,dg as o,P as on,i as ot,u as p,hs as pn,cr as pt,o as q,M as qt,fg as r,ht as rn,n as rt,S as s,cn as sn,hm as st,mg as t,ar as tn,rp as tt,sf as u,d as un,uf as ut,nh as v,x as vn,j as vt,og as w,f as wn,ct as wt,ea as x,m as xn,it as xt,af as y,y as yn,ot as yt,lf as z,tr as zn,te as zt};
+`;export{ti as $,D as $t,la as A,pn as An,_e as At,lf as B,tr as Bn,te as Bt,_i as C,_ as Cn,at as Ct,E as D,B as Dn,me as Dt,T as E,z as En,pe as Et,_d as F,gn as Fn,ce as Ft,hl as G,se as Gt,gm as H,ir as Hn,ut as Ht,tf as I,I as In,ae as It,o as J,M as Jt,ua as K,re as Kt,fn as L,fr as Ln,ie as Lt,of as M,mo as Mn,tt as Mt,Y as N,df as Nn,nt as Nt,rf as O,mi as On,he as Ot,h as P,_n as Pn,lt as Pt,sn as Q,cu as Qt,fo as R,sg as Rn,N as Rt,ea as S,m as Sn,it as St,og as T,f as Tn,ct as Tt,_m as U,F as Un,dt as Ut,pd as V,ff as Vn,C as Vt,p as W,rr as Wn,oe as Wt,s as X,A as Xt,c as Y,k as Yt,on as Z,np as Zt,ts as _,gf as _n,de as _t,mg as a,pt as an,r as at,af as b,y as bn,ot as bt,S as c,cn,hm as ct,sf as d,d as dn,uf as dt,O as en,U as et,gc as f,il as fn,gr as ft,t as g,el as gn,ft as gt,um as h,_c as hn,mt as ht,fg as i,ht as in,n as it,or as j,gi as jn,et as jt,dn as k,ta as kn,ge as kt,rh as l,ns as ln,mm as lt,u as m,hs as mn,cr as mt,hg as n,ar as nn,rp as nt,lg as o,fe as on,a as ot,fl as p,H as pn,le as pt,ng as q,ne as qt,ug as r,ue as rn,ip as rt,dg as s,P as sn,i as st,pg as t,e as tn,ld as tt,gs as u,tp as un,tu as ut,V as v,l as vn,w as vt,fd as w,v as wn,st as wt,nf as x,b as xn,rt as xt,nh as y,x as yn,j as yt,g as z,hf as zn,ee as zt};

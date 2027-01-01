@@ -1,0 +1,1 @@
+function e(e){let t=e.w-.082,n=e.y??0,r=t>1.4,i=r?t/2:t;return(r?[-1,1]:[-1]).map(r=>{let a=e.rot+r*(e.to??1)*e.angle,o=e.x+Math.cos(e.rot)*r*t/2,s=e.z-Math.sin(e.rot)*r*t/2;return{t:`box`,x:o-r*Math.cos(a)*i/2,z:s+r*Math.sin(a)*i/2,hx:i/2,hz:.025,rot:a,y0:n,y1:n+e.h-.041,mat:`metal`,off:!0}})}export{e as t};

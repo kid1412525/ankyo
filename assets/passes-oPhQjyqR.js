@@ -1,5 +1,5 @@
-import{En as e,I as t,Xt as n,a as r,cn as i,d as a,dn as o,et as s,f as c,st as l}from"./glsl-DuNx2g1C.js";var u=new c;u.setAttribute(`position`,new a(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3)),u.boundingSphere=new o(new e,1e9);var d=new l(-1,1,1,-1,0,1),f=`precision highp float; in vec3 position; out vec2 vUv; void main(){ vUv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }`,p=class{constructor(e,a,o,c={}){this.scene=new i,this.mat=new n({name:e,glslVersion:t,vertexShader:f,fragmentShader:r+a,uniforms:o,depthTest:!1,depthWrite:!1,blending:0,...c}),this.u=this.mat.uniforms;let l=new s(u,this.mat);l.frustumCulled=!1,this.scene.add(l),this.scene.matrixWorldAutoUpdate=!1}render(e,t,n=0){e.setRenderTarget(t,n),e.render(this.scene,d)}},m=`
-in vec2 vUv; out vec4 o; uniform sampler2D tCol,tVel,tDep,tHist; uniform vec4 uIn,uOut; uniform vec2 uInS,uJit; uniform float uReset, uSharpH;
+import{Dn as e,L as t,Zt as n,ct as r,f as i,fn as a,ln as o,o as s,p as c,tt as l}from"./glsl-TFGc4PxR.js";var u=new c;u.setAttribute(`position`,new i(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3)),u.boundingSphere=new a(new e,1e9);var d=new r(-1,1,1,-1,0,1),f=`precision highp float; in vec3 position; out vec2 vUv; void main(){ vUv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }`,p=class{constructor(e,r,i,a={}){this.scene=new o,this.mat=new n({name:e,glslVersion:t,vertexShader:f,fragmentShader:s+r,uniforms:i,depthTest:!1,depthWrite:!1,blending:0,...a}),this.u=this.mat.uniforms;let c=new l(u,this.mat);c.frustumCulled=!1,this.scene.add(c),this.scene.matrixWorldAutoUpdate=!1}render(e,t,n=0){e.setRenderTarget(t,n),e.render(this.scene,d)}},m=`
+in vec2 vUv; out vec4 o; uniform sampler2D tCol,tVel,tDep,tHist; uniform vec4 uIn,uOut; uniform vec2 uInS,uJit; uniform float uReset, uSharpH, uPulse; /* uPulse=発砲の光がこのコマで変わった量 */
 vec3 enc(vec3 c){ c=max(c,0.); float m=max(c.r,max(c.g,c.b)); c/=1.+m; return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25))); }
 vec3 dec(vec3 y){ float t=y.x-y.z; vec3 c=vec3(t+y.y,y.x+y.z,t-y.y); c=max(c,0.); float m=min(max(c.r,max(c.g,c.b)),.996); return c/(1.-m); }
 vec3 hist(vec2 uv){ // Catmull-Rom 5点
@@ -11,6 +11,8 @@ vec3 hist(vec2 uv){ // Catmull-Rom 5点
   #define S(u,v,w) { float q=w; r+=vec4(enc(texture(tHist,vec2(u,v)).rgb),1.)*q; }
   S(t12.x,t0.y,w12.x*w0.y) S(t0.x,t12.y,w0.x*w12.y) S(t12.x,t12.y,w12.x*w12.y) S(t3.x,t12.y,w3.x*w12.y) S(t12.x,t3.y,w12.x*w3.y)
   return r.rgb/r.w; }
+/* 履歴のアルファに、次のコマのための覚え書きを入れる。符号（負）=手もとの銃だった / 整数の部分-1=履歴を捨てた後の、残りの取り直しのコマ数 0..3 / 小数の部分=まわりの平均の明るさ（平方根） */
+float memo(float y,float left,bool gun){ float v=1.+left+min(sqrt(max(y,0.)),.995); return gun?-v:v; }
 void main(){
   vec2 c=vUv*uIn.xy+uJit; ivec2 ic=ivec2(floor(c)); ivec2 mx=ivec2(uIn.xy)-1;
   vec3 m1=vec3(0),m2=vec3(0),cur=vec3(0),mn=vec3(9),mxc=vec3(-9); float ws=0.,bd=2.,st=0.; ivec2 bp=ic; float bw=0.,re=0.;
@@ -26,8 +28,11 @@ void main(){
   m1/=9.; m2/=9.;
 #endif
   vec3 sd=sqrt(max(m2-m1*m1,0.)); vec4 v=texelFetch(tVel,bp,0); vec2 huv=vUv-v.xy;
-  bool off=any(lessThan(huv,vec2(0)))||any(greaterThan(huv,vec2(1)))||uReset>.5; if(off){ o=vec4(dec(cur),1.); return; }
-  vec3 h=hist(huv); float sp=length(v.xy*uOut.xy); float g=mix(1.35,.9,clamp(sp*.05,0.,1.)); vec3 lo=max(m1-g*sd,mn),hi=min(m1+g*sd,mxc); vec3 hc=clamp(h,lo,hi);
+  bool off=any(lessThan(huv,vec2(0)))||any(greaterThan(huv,vec2(1)))||uReset>.5; bool gun=v.z>.8; if(off){ o=vec4(dec(cur),memo(m1.x,0.,gun)); return; }
+  // 光が急に変わった所（発砲・着弾・爆発）: 履歴を捨てたり、まわりの色の幅へ切り詰めたりすると、1コマ分の粒や、前の光の点々が残る。まわりの平均の明るさの比で履歴ごと明るさを合わせ、きめはそのまま使う
+  float pa=texelFetch(tHist,clamp(ivec2(huv*uOut.xy),ivec2(0),ivec2(uOut.xy)-1),0).a,pv=abs(pa)-1.,left=max(floor(pv),0.),py=pv-left; py*=py;
+  float lk=smoothstep(1.,2.,abs(m1.x-py)/(mix(.42,.08,uPulse)*sd.x+.10*max(m1.x,py)+.003)); bool bare=!gun&&pa<0.; /* bare=手もとの銃がどいて、いま見えた所（履歴は銃の色） */
+  vec3 h=hist(huv)*mix(1.,clamp((m1.x+.002)/(py+.002),.06,8.),lk); float sp=length(v.xy*uOut.xy); float g=mix(1.35,.9,clamp(sp*.05,0.,1.)); vec3 lo=max(m1-g*sd,mn),hi=min(m1+g*sd,mxc); vec3 hc=clamp(h,lo,hi);
   // 間引いて透けさせた面（踏み板・網）は、動いている間だけ3×3の平均を使う。間引きの並び（ign）は3×3で均等なので、平均はほとんどちらつかない
   cur=mix(cur,m1,clamp(st*.28,0.,1.)*smoothstep(.4,3.,sp)*.85);
   // 履歴がはみ出した分を中心へ寄せる
@@ -35,7 +40,8 @@ void main(){
   cur=mix(cur,m1,smoothstep(1.3,3.5,mt)*.62); // 履歴を使えない所（動いて新しく見えた所）は、周りの画素でならして粒の荒れを抑える
   float a=mix(.075,.16,clamp(sp*.08,0.,1.))*mix(.55,1.,bw); if(v.z>.5) a=max(a,mix(.14,.34,clamp(sp*.15,0.,1.)));
   a=max(a,clamp(re,0.,1.)*.8); float flick=clamp(abs(cur.x-hc.x)/max(max(cur.x,hc.x),.12),0.,1.); a*=mix(1.,.72,flick*(1.-clamp(sp*.2,0.,1.)));
-  o=vec4(dec(mix(hc,cur,a)),1.);
+  if(bare){ left=4.; cur=mix(cur,m1,.6); } if(left>.5){ a=max(a,left>3.5?1.:1./(5.-left)); left-=1.; } /* 取り直し: 1コマ目はまわりとならした今の絵だけ、続く3コマは同じ重みで平均する */
+  o=vec4(dec(mix(hc,cur,a)),memo(m1.x,left,gun));
 }`,h=`
 in vec2 vUv; out vec3 o; uniform sampler2D tSrc; uniform vec4 uSrc; uniform float uFirst;
 vec3 S(vec2 d){ return min(textureLod(tSrc,vUv+d*uSrc.zw,0.).rgb,vec3(60.)); } float k(vec3 c){ return uFirst>.5?1./(1.+max(c.r,max(c.g,c.b))):1.; }
